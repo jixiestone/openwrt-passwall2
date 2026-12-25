@@ -1,3 +1,25 @@
+
+sudo apt update
+sudo apt install -y build-essential clang flex bison g++ gawk gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev python3-distutils rsync unzip zlib1g-dev file wget upx
+
+cd openwrt-sdk-*
+echo "src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main" >> feeds.conf.default
+echo "src-git passwall2 https://github.com/Openwrt-Passwall/openwrt-passwall2.git;main" >> feeds.conf.default
+
+./scripts/feeds update -a
+./scripts/feeds install -a -p passwall_packages
+./scripts/feeds install luci-app-passwall2
+
+make package/luci-app-passwall2/compile V=s
+
+编译完成后，生成的 luci-app-passwall2_*.ipk（包含中文语言包）存放在 SDK 目录下的 bin/packages/<你的CPU架构>/passwall2/ 文件夹中，而依赖的核心组件位于同级的 passwall_packages/ 目录下。
+如果你需要更具体的命令，可以告诉我：
+• 你的路由器 OpenWrt 版本号（如 23.05、24.10 或 Lean/ImmortalWrt 源码）
+• 设备的 CPU 架构型号（如 x86_64、aarch64_generic、mipsel_24kc 等）
+
+
+
+
 wget https://immortalwrt.org
 tar -xvf immortalwrt-sdk-23.05.4-bcm27xx-bcm2710_gcc-12.3.0_musl.Linux-x86_64.tar.xz
 cd immortalwrt-sdk-23.05.4-bcm27xx-bcm2710*
