@@ -1,0 +1,26 @@
+wget https://immortalwrt.org
+tar -xvf immortalwrt-sdk-23.05.4-bcm27xx-bcm2710_gcc-12.3.0_musl.Linux-x86_64.tar.xz
+cd immortalwrt-sdk-23.05.4-bcm27xx-bcm2710*
+
+echo "src-git passwall_packages https://github.com" >> feeds.conf.default
+echo "src-git passwall2 https://github.com" >> feeds.conf.default
+
+./scripts/feeds update -a
+./scripts/feeds install -a -p passwall_packages
+./scripts/feeds install luci-app-passwall2
+
+• 配置编译菜单。 运行 make menuconfig：
+	• 进入 LuCI -> Applications，找到 luci-app-passwall2 按 M 键设为模块（显示 <M>）。
+	• 进入 Network -> Web Servers/Proxies（或 passwall2 子菜单），按 M 键勾选你常用的核心（如 xray-core、sing-box、chinadns-ng 等），保存并退出。
+
+make package/luci-app-passwall2/compile -j$(nproc) V=s
+make package/xray-core/compile -j$(nproc) V=s
+make package/sing-box/compile -j$(nproc) V=s
+
+编译完成后，安装包分别存放在以下两个目录中：
+• 插件主程序（全架构通用）： bin/packages/aarch64_cortex-a53/passwall2/luci-app-passwall2_*.ipk
+• 代理核心与组件（A53 专用）： bin/packages/aarch64_cortex-a53/passwall_packages/
+将所需的 .ipk 文件上传到 S905D 的 /tmp 目录，在 SSH 中运行 opkg update && opkg install /tmp/*.ipk 即可自动补全系统级依赖并完成安装。
+如果你在编译或安装过程中遇到问题，可以告诉我：
+• 你计划使用的代理核心（如 Xray、Sing-box、Hysteria2 等）
+• 固件的防火墙后端（ImmortalWrt 23.05 默认为 firewall4 / nftables）
