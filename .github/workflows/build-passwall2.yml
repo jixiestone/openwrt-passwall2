@@ -18,9 +18,9 @@ jobs:
       fail-fast: false
       matrix:
         arch:
-          - bcm27xx/bcm2708
+          - x86_64
         tag:
-          - openwrt-23.05.6
+          - openwrt-22.03
 
     steps:
       - uses: actions/checkout@v3
