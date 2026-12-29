@@ -26,7 +26,7 @@ jobs:
           TARGET_PATH="${{ github.event.inputs.target }}"
           TARGET_NAME="${TARGET_PATH/\//-}"
           SDK_URL="https://immortalwrt.org{{ github.event.inputs.openwrt_version }}/targets/${TARGET_PATH}/openwrt-sdk-${{ github.event.inputs.openwrt_version }}-${TARGET_NAME}_gcc-12.3.0_musl.Linux-x86_64.tar.xz"
-          wget -O sdk.tar.xz "$SDK_URL" || wget -O sdk.tar.xz "https://immortalwrt.org{{ github.event.inputs.openwrt_version }}/targets/${TARGET_PATH}/openwrt-sdk-${{ github.event.inputs.openwrt_version }}-${TARGET_NAME}_gcc-13.3.0_musl.Linux-x86_64.tar.xz"
+          wget -O sdk.tar.xz "$SDK_URL" || wget -O sdk.tar.xz "https://immortalwrt.org{{ github.event.inputs.openwrt_version }}/targets/${TARGET_PATH}/openwrt-sdk-${{ github.event.inputs.openwrt_version }}-${TARGET_NAME}_gcc-12.3.0_musl.Linux-x86_64.tar.xz"
           mkdir -p sdk && tar -xf sdk.tar.xz -C sdk --strip-components=1
 
       - name: 添加 PassWall2 与依赖源
