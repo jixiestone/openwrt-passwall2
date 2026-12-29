@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       openwrt_version:
-        description: 'OpenWrt SDK 版本 (如 23.05.5 或 24.10.0)'
+        description: 'OpenWrt SDK 版本 (如 23.05.6 或 24.10.0)'
         required: true
-        default: '23.05.5'
+        default: '23.05.6'
       target:
         description: '设备 Target (如 mediatek/mt7622 或 rockchip/armv8)'
         required: true
-        default: 'mediatek/mt7622'
+        default: 'aarch64_cortex-a53'
 
 jobs:
   build:
