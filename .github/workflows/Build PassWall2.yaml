@@ -10,7 +10,7 @@ on:
       target:
         description: '设备 Target (如 mediatek/mt7622 或 rockchip/armv8)'
         required: true
-        default: 'aarch64_cortex-a53'
+        default: 'armsr/armv8'
 
 jobs:
   build:
