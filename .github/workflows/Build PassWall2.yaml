@@ -20,15 +20,10 @@ jobs:
       - name: 下载并解压 ImmortalWrt 23.05 SDK
         run: |
           BASE_URL="https://downloads.immortalwrt.org/releases/${VERSION}/targets/${TARGET}/immortalwrt-sdk-${VERSION}-${TARGET}_gcc-12.3.0_musl.Linux-x86_64.tar.xz"
-          SDK_FILE=$(curl -sL "${BASE_URL}/" | grep -oE 'immortalwrt-sdk-[^"]+\.tar\.xz' | head -n 1)
-          
-          if [ -z "$SDK_FILE" ]; then
-            echo "未找到 SDK 文件，请检查链接: ${BASE_URL}/"
-            exit 1
-          fi
-          
-          echo "正在下载: ${BASE_URL}/${SDK_FILE}"
-          wget -O sdk.tar.xz "${BASE_URL}/${SDK_FILE}"
+          SDK_FILE=$(curl -sL "${BASE_URL}"
+                 
+          echo "正在下载: ${BASE_URL}"
+          wget -O sdk.tar.xz "${BASE_URL}"
           mkdir -p sdk && tar -xf sdk.tar.xz -C sdk --strip-components=1
 
       - name: 配置 PassWall2 与依赖软件包源
