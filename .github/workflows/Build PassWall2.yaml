@@ -1,35 +1,29 @@
-name: Build PassWall2 for ImmortalWrt 23.05.7
+name: Build PassWall2 for Phicomm N1 (ImmortalWrt 23.05)
 
 on:
   workflow_dispatch:
-    inputs:
-      target:
-        description: '设备 Target/Subtarget (如 mediatek/mt7622, mediatek/filogic, rockchip/armv8)'
-        required: true
-        default: 'mediatek/filogic'
 
 jobs:
   build:
     runs-on: ubuntu-22.04
     env:
       VERSION: '23.05.7'
+      TARGET: 'armsr/armv8'
       ARCH: 'aarch64_cortex-a53'
+
     steps:
-      - name: 安装编译依赖
+      - name: 安装编译环境依赖
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential ccache ecj fastjar file g++ gawk gettext git java-propose-classpath libelf-dev libncurses5-dev libncursesw5-dev libssl-dev python3 python3-distutils python3-setuptools python3-dev rsync subversion swig time unzip wget xsltproc zlib1g-dev zstd
 
-      - name: 自动获取并解压 ImmortalWrt 23.05.7 SDK
+      - name: 下载并解压 ImmortalWrt 23.05 SDK
         run: |
-          TARGET_PATH="${{ github.event.inputs.target }}"
-          BASE_URL="https://immortalwrt.org{VERSION}/targets/${TARGET_PATH}"
-          
-          # 自动抓取页面中的 sdk 文件名（避免 gcc 版本号差异导致 404）
+          BASE_URL="https://immortalwrt.org{VERSION}/targets/${TARGET}"
           SDK_FILE=$(curl -sL "${BASE_URL}/" | grep -oE 'immortalwrt-sdk-[^"]+\.tar\.xz' | head -n 1)
           
           if [ -z "$SDK_FILE" ]; then
-            echo "未找到对应的 SDK，请检查 Target 路径是否正确: ${BASE_URL}/"
+            echo "未找到 SDK 文件，请检查链接: ${BASE_URL}/"
             exit 1
           fi
           
@@ -37,7 +31,7 @@ jobs:
           wget -O sdk.tar.xz "${BASE_URL}/${SDK_FILE}"
           mkdir -p sdk && tar -xf sdk.tar.xz -C sdk --strip-components=1
 
-      - name: 添加 PassWall2 与依赖源
+      - name: 配置 PassWall2 与依赖软件包源
         working-directory: sdk
         run: |
           sed -i '1i src-git passwall_packages https://github.com' feeds.conf.default
@@ -47,29 +41,29 @@ jobs:
           ./scripts/feeds install -a -p passwall2
           ./scripts/feeds install -a
 
-      - name: 编译 PassWall2 及核心组件
+      - name: 编译 PassWall2 及常用核心组件
         working-directory: sdk
         run: |
           make defconfig
-          # 编译主程序及中文语言包
+          # 编译 PassWall2 主界面及中文语言包
           make package/luci-app-passwall2/compile V=s -j$(nproc)
-          # 编译常用核心代理与分流依赖
+          # 编译 N1 常用核心依赖 (Xray, Sing-Box, DNS分流, Geo规则解析等)
           make package/xray-core/compile V=s -j$(nproc)
           make package/sing-box/compile V=s -j$(nproc)
           make package/chinadns-ng/compile V=s -j$(nproc)
           make package/geoview/compile V=s -j$(nproc)
           make package/tcping/compile V=s -j$(nproc)
 
-      - name: 整理编译产物
+      - name: 提取所有生成的 IPK 安装包
         run: |
           mkdir -p output
-          # 拷贝架构相关包 (如 xray-core, sing-box 等)
+          # 提取架构相关的核心二进制包 (aarch64_cortex-a53)
           find sdk/bin/packages/${ARCH}/ -name "*.ipk" -exec cp {} output/ \;
-          # 拷贝架构无关包 (如 luci-app-passwall2_all.ipk, 中文语言包等)
+          # 提取 PassWall2 主程序及中文语言包 (*_all.ipk)
           find sdk/bin/packages/ -name "*passwall2*.ipk" -exec cp {} output/ \;
 
-      - name: 上传 Artifact
+      - name: 上传编译产物 (Artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: passwall2-immortalwrt-${{ env.VERSION }}-${{ env.ARCH }}
+          name: passwall2-phicomm-n1-immortalwrt-${{ env.VERSION }}
           path: output/*.ipk
