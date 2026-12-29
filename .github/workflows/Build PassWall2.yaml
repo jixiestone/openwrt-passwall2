@@ -7,8 +7,8 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     env:
-      VERSION: 23.05.7
-      TARGET: armsr/armv8
+      VERSION: '23.05.7'
+      TARGET: 'armsr/armv8'
       ARCH: 'aarch64_cortex-a53'
 
     steps:
