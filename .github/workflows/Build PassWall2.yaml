@@ -6,7 +6,7 @@ on:
       openwrt_version:
         description: 'OpenWrt SDK 版本 (如 23.05.6 或 24.10.0)'
         required: true
-        default: '23.05.6'
+        default: '23.05.7'
       target:
         description: '设备 Target (如 mediatek/mt7622 或 rockchip/armv8)'
         required: true
